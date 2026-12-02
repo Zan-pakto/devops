@@ -47,6 +47,9 @@
         - { src: "../website/index.php", dest: "{{ doc_root }}/index.php" }
         - { src: "../website/track.php", dest: "{{ doc_root }}/track.php" }
         - { src: "../website/admin.php", dest: "{{ doc_root }}/admin.php" }
+        - { src: "../website/admin_login.php", dest: "{{ doc_root }}/admin_login.php" }
+        - { src: "../website/auth.php", dest: "{{ doc_root }}/auth.php" }
+        - { src: "../website/logout.php", dest: "{{ doc_root }}/logout.php" }
         - { src: "../website/api.php", dest: "{{ doc_root }}/api.php" }
         - { src: "../website/db.php", dest: "{{ doc_root }}/db.php" }
         - { src: "../website/health.php", dest: "{{ doc_root }}/health.php" }

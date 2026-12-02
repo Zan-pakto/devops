@@ -15,7 +15,19 @@ try {
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
-    // Create Complaints table if not exists
+    // 1. Users table for strict Student / Admin role separation
+    $pdo->exec("CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        full_name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        department TEXT NOT NULL,
+        role TEXT NOT NULL CHECK(role IN ('student', 'admin')),
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )");
+
+    // 2. Complaints table
     $pdo->exec("CREATE TABLE IF NOT EXISTS complaints (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         ticket_id TEXT UNIQUE NOT NULL,
@@ -33,7 +45,25 @@ try {
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )");
 
-    // Seed initial sample grievances if table is empty
+    // Seed default Admin and Demo Student accounts if users table is empty
+    $userCount = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
+    if ($userCount == 0) {
+        $uStmt = $pdo->prepare("INSERT INTO users (username, password_hash, full_name, email, department, role) VALUES (?, ?, ?, ?, ?, ?)");
+
+        $defaultUsers = [
+            ['admin', password_hash('Admin@2026', PASSWORD_DEFAULT), 'Dr. Rajesh Kulkarni', 'coordinator@college.edu', 'Administration', 'admin'],
+            ['22CS104', password_hash('Student@2026', PASSWORD_DEFAULT), 'Rahul Sharma', 'rahul.s@college.edu', 'Computer Science', 'student'],
+            ['22IT089', password_hash('Student@2026', PASSWORD_DEFAULT), 'Priya Patel', 'priya.p@college.edu', 'Information Technology', 'student'],
+            ['23EC045', password_hash('Student@2026', PASSWORD_DEFAULT), 'Ananya Verma', 'ananya.v@college.edu', 'Electronics', 'student'],
+            ['22ME012', password_hash('Student@2026', PASSWORD_DEFAULT), 'Aditya Singh', 'aditya.s@college.edu', 'Mechanical', 'student']
+        ];
+
+        foreach ($defaultUsers as $u) {
+            $uStmt->execute($u);
+        }
+    }
+
+    // Seed initial sample grievances if complaints table is empty
     $count = $pdo->query("SELECT COUNT(*) FROM complaints")->fetchColumn();
     if ($count == 0) {
         $stmt = $pdo->prepare("INSERT INTO complaints 
@@ -64,7 +94,7 @@ try {
             ],
             [
                 'GRV-2026-1004', 'Aditya Singh', '22ME012', 'aditya.s@college.edu', 'Mechanical',
-                'Canteen', 'Low', 'Water Dispenser Cooling Filter Replacement',
+                'Transport & Canteen', 'Low', 'Water Dispenser Cooling Filter Replacement',
                 'The central water cooler on the ground floor engineering block has low cooling efficiency and requires filter maintenance.',
                 'Pending', 'Complaint registered. Dispatched to campus estate maintenance division.',
                 date('Y-m-d H:i:s', strtotime('-3 hours')), date('Y-m-d H:i:s', strtotime('-3 hours'))

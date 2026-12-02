@@ -24,7 +24,7 @@ This project implements an enterprise-grade automated DevOps lifecycle deploying
 | **Student Grievance Portal** | [http://13.207.51.84](http://13.207.51.84) | Public HTTP (Port 80) &bull; Lodge complaints & get instant ticket IDs | **ACTIVE (HTTP 200)** |
 | **Grievance Tracking Portal** | [http://13.207.51.84/track.php](http://13.207.51.84/track.php) | Enter Ticket ID (e.g. `GRV-2026-1001`) or Roll No (e.g. `22CS104`) | **ACTIVE (HTTP 200)** |
 | **Admin Coordinator Desk** | [http://13.207.51.84/admin.php](http://13.207.51.84/admin.php) | Manage grievances, filter, update status & post resolution notes | **ACTIVE (HTTP 200)** |
-| **Application Health API** | [http://13.207.51.84/health.php](http://13.207.51.84/health.php) | Returns real-time JSON metrics & database connectivity status | **ACTIVE (HTTP 200)** |
+| **Application Health API** | [http://13.207.51.84/health.php](http://13.207.51.84/health.php) | Returns real-time JSON metrics & database  connectivity status | **ACTIVE (HTTP 200)** |
 | **Nagios Core Dashboard** | [http://43.205.213.123/nagios/](http://43.205.213.123/nagios/) | Username: `nagiosadmin`<br>Password: `NagiosAdmin2026!` | **ACTIVE (HTTP 200)** |
 | **Management Server SSH** | `ssh -i D:\DevOps-Project\keys\devops-key.pem ubuntu@43.205.213.123` | Puppet Server, Ansible Controller, Nagios Core | **CONNECTED** |
 | **Target Web Server SSH** | `ssh -i D:\DevOps-Project\keys\devops-key.pem ubuntu@13.207.51.84` | Puppet Agent, Apache2 Web Server, SQLite DB | **CONNECTED** |

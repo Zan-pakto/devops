@@ -1,9 +1,28 @@
 // ==============================================================================
-// CampusVoice: Interactive Client-Side Logic & AJAX Handlers
+// CampusVoice: Client-Side Interactions
 // ==============================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Grievance Form Submission
+  // 1. Student Login / Registration Tabs
+  const authTabs = document.querySelectorAll('.auth-tab');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+
+  authTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      authTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      if (tab.dataset.tab === 'register') {
+        loginForm?.classList.add('hidden');
+        registerForm?.classList.remove('hidden');
+      } else {
+        registerForm?.classList.add('hidden');
+        loginForm?.classList.remove('hidden');
+      }
+    });
+  });
+
+  // 2. Student Grievance Submission
   const grievanceForm = document.getElementById('grievanceForm');
   const submitBtn = document.getElementById('submitBtn');
   const successModal = document.getElementById('successModal');
@@ -15,9 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (grievanceForm) {
     grievanceForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>Submitting Grievance...</span>';
+      submitBtn.textContent = 'Submitting...';
 
       const formData = new FormData(grievanceForm);
       formData.append('action', 'submit');
@@ -27,27 +45,25 @@ document.addEventListener('DOMContentLoaded', () => {
           method: 'POST',
           body: formData
         });
-
         const data = await response.json();
 
         if (data.success) {
           newTicketId.textContent = data.ticket_id;
-          trackLink.href = `track.php?query=${data.ticket_id}`;
+          trackLink.href = `track.php?query=${encodeURIComponent(data.ticket_id)}`;
           successModal.style.display = 'flex';
           grievanceForm.reset();
         } else {
-          alert('Submission Error: ' + (data.error || 'Failed to lodge grievance.'));
+          alert(data.error || 'Failed to register grievance.');
         }
       } catch (err) {
-        alert('Network / Server Error: ' + err.message);
+        alert('Network error: ' + err.message);
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Submit Grievance</span><span class="btn-arrow">→</span>';
+        submitBtn.textContent = 'Submit Grievance';
       }
     });
   }
 
-  // 2. Close Modal Handlers
   if (closeModalBtn) {
     closeModalBtn.addEventListener('click', () => {
       successModal.style.display = 'none';
@@ -55,39 +71,36 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Copy Ticket ID to Clipboard
   if (copyTicketBtn) {
     copyTicketBtn.addEventListener('click', () => {
       const ticket = newTicketId.textContent;
       navigator.clipboard.writeText(ticket).then(() => {
-        copyTicketBtn.textContent = '✅';
-        setTimeout(() => copyTicketBtn.textContent = '📋', 2000);
+        copyTicketBtn.textContent = 'Copied';
+        setTimeout(() => { copyTicketBtn.textContent = 'Copy'; }, 2000);
       });
     });
   }
 
-  // 4. Admin Update Modal Handlers
+  // 3. Admin Update Modal
   const adminModal = document.getElementById('adminModal');
   const adminUpdateForm = document.getElementById('adminUpdateForm');
   const closeAdminModal = document.getElementById('closeAdminModal');
   const cancelModalBtn = document.getElementById('cancelModalBtn');
   const modalTicketId = document.getElementById('modal_ticket_id');
   const modalTicketDisplay = document.getElementById('modal_ticket_display');
+  const modalSubjectDisplay = document.getElementById('modal_subject_display');
+  const modalDescDisplay = document.getElementById('modal_desc_display');
   const modalStatus = document.getElementById('modal_status');
   const modalRemarks = document.getElementById('modal_remarks');
 
   document.querySelectorAll('.open-update-modal').forEach(btn => {
     btn.addEventListener('click', () => {
-      const ticket = btn.dataset.ticket;
-      const student = btn.dataset.student;
-      const status = btn.dataset.status;
-      const remarks = btn.dataset.remarks;
-
-      modalTicketId.value = ticket;
-      modalTicketDisplay.innerHTML = `<strong>${ticket}</strong> (${student})`;
-      modalStatus.value = status;
-      modalRemarks.value = remarks;
-
+      modalTicketId.value = btn.dataset.ticket;
+      modalTicketDisplay.innerHTML = `<span class="ticket-code">${btn.dataset.ticket}</span> &middot; <strong>${btn.dataset.student}</strong>`;
+      if (modalSubjectDisplay) modalSubjectDisplay.textContent = btn.dataset.subject || '';
+      if (modalDescDisplay) modalDescDisplay.textContent = btn.dataset.desc || '';
+      modalStatus.value = btn.dataset.status;
+      modalRemarks.value = btn.dataset.remarks;
       adminModal.style.display = 'flex';
     });
   });
@@ -99,14 +112,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (closeAdminModal) closeAdminModal.addEventListener('click', hideAdminModal);
   if (cancelModalBtn) cancelModalBtn.addEventListener('click', hideAdminModal);
 
-  // 5. Admin Form Submission
   if (adminUpdateForm) {
     adminUpdateForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-
       const saveBtn = document.getElementById('saveActionBtn');
       saveBtn.disabled = true;
-      saveBtn.textContent = 'Saving Changes...';
+      saveBtn.textContent = 'Saving...';
 
       const formData = new FormData(adminUpdateForm);
       formData.append('action', 'update_status');
@@ -116,19 +127,18 @@ document.addEventListener('DOMContentLoaded', () => {
           method: 'POST',
           body: formData
         });
-
         const data = await response.json();
         if (data.success) {
           hideAdminModal();
           window.location.reload();
         } else {
-          alert('Error: ' + (data.error || 'Failed to update grievance status.'));
+          alert(data.error || 'Failed to update grievance status.');
         }
       } catch (err) {
-        alert('Network Error: ' + err.message);
+        alert('Network error: ' + err.message);
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Save & Broadcast Update';
+        saveBtn.textContent = 'Save Update';
       }
     });
   }
