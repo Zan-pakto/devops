@@ -78,10 +78,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <button type="submit" class="btn btn-admin btn-full">Sign In to Admin Desk</button>
     </form>
 
-    <div class="demo-hint">
-      <strong>Demo Coordinator:</strong> Username <code>admin</code> &middot; Password <code>Admin@2026</code>
-    </div>
-
     <div class="admin-auth-footer">
       <a href="index.php">&larr; Student Portal</a>
     </div>
